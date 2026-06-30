@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Какой ты Егор Крид?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d0d0d, #261111);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ff3333, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #d1d5db;
+        }
+        .btn {
+            background: linear-gradient(90deg, #ff3333, #990000);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+            text-transform: uppercase;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 51, 51, 0.4);
+        }
+        .btn-yes { background: #10b981; border-radius: 8px; }
+        .btn-no { background: #ef4444; border-radius: 8px; }
+        .btn-yes:hover { box-shadow: 0 5px 15px rgba(16, 185, 129, 0.5); }
+        .btn-no:hover { box-shadow: 0 5px 15px rgba(239, 68, 68, 0.5); }
+        .hidden {
+            display: none;
+        }
+        .progress {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+        .result-name {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ff3333;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Стартовый экран -->
+        <div id="start-screen">
+            <h1>Какой ты Егор Крид?</h1>
+            <p>Ответь на 5 вопросов «Да» или «Нет» и узнай, какое настроение главного холостяка страны описывает тебя сегодня!</p>
+            <button class="btn" onclick="startQuiz()">Начать</button>
+        </div>
+
+        <!-- Экран вопросов -->
+        <div id="quiz-screen" class="hidden">
+            <h2 id="question-text">Вопрос</h2>
+            <div>
+                <button class="btn btn-yes" onclick="handleAnswer(true)">Да</button>
+                <button class="btn btn-no" onclick="handleAnswer(false)">Нет</button>
+            </div>
+            <div class="progress" id="progress-text">Вопрос 1 из 5</div>
+        </div>
+
+        <!-- Экран результата -->
+        <div id="result-screen" class="hidden">
+            <h1>Твой результат:</h1>
+            <div class="result-name" id="member-name">Тип Крида</div>
+            <p id="member-desc">Описание</p>
+            <button class="btn" onclick="restartQuiz()">Пройти еще раз</button>
+        </div>
+    </div>
+
+    <script>
+        // Список вопросов
+        const questions = [
+            "Ты часто любишь погрустить под лиричные треки в наушниках?",
+            "Для тебя важно всегда выглядеть на все 100% и быть в центре внимания?",
+            "Если есть выбор: пойти на тусовку или весь день лежать в кровати, ты выберешь кровать?",
+            "Ты чувствуешь себя счастливым человеком и часто улыбаешься без повода?",
+            "Ты считаешь свою жизнь спокойной, размеренной и без лишней драмы?"
+        ];
+
+        // 5 вариантов Егора Крида по вашему запросу
+        const members = [
+            { name: "Обычный Егор Крид", desc: "Ты ценишь баланс во всем. В меру работаешь, в меру отдыхаешь, живешь стабильной и понятной жизнью без лишнего пафоса." },
+            { name: "Грустный Егор Крид", desc: "Опять меланхолия... Ты любишь повспоминать прошлое, погрустить дождливым вечером и включить трек «Pussy Boy» на повтор." },
+            { name: "Крутой Егор Крид", desc: "Ты на стиле! Очки, цепи, дорогие бренды и полная уверенность в себе. Все взгляды на вечеринке прикованы только к тебе." },
+            { name: "Ленивый Егор Крид", desc: "Твой идеальный план — отменить все стримы, съемки и дела, завернуться в одеяло, заказать доставку еды и просто залипать в телефон." },
+            { name: "Радостный Егор Крид", desc: "Ты — чистый позитив! Улыбка до ушей, куча энергии, шутки и отличное настроение. Готов делиться своим вайбом со всем миром." }
+        ];
+
+        // Профили ответов [Q1, Q2, Q3, Q4, Q5] для каждого типа
+        const memberProfiles = [
+            [false, false, false, false, true], // Обычный
+            [true, false, false, false, false], // Грустный
+            [false, true, false, false, false], // Крутой
+            [false, false, true, false, false], // Ленивый
+            [false, false, false, true, false]  // Радостный
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            document.getElementById('question-text').innerText = questions[currentQuestionIndex];
+            document.getElementById('progress-text').innerText = `Вопрос ${currentQuestionIndex + 1} из 5`;
+        }
+
+        function handleAnswer(answer) {
+            userAnswers.push(answer);
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < 5) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            let bestMatchIndex = 0;
+            let maxScore = -1;
+
+            // Сравнение ответов пользователя с профилями
+            for (let i = 0; i < members.length; i++) {
+                let score = 0;
+                for (let j = 0; j < 5; j++) {
+                    if (userAnswers[j] === memberProfiles[i][j]) {
+                        score++;
+                    }
+                }
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatchIndex = i;
+                }
+            }
+
+            const resultMember = members[bestMatchIndex];
+            document.getElementById('member-name').innerText = resultMember.name;
+            document.getElementById('member-desc').innerText = resultMember.desc;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
